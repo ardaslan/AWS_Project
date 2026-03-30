@@ -1,8 +1,8 @@
 # AWS EKS Cluster - Terraform
 
-Bu proje Terraform ile AWS üzerinde production-ready bir EKS (Elastic Kubernetes Service) cluster oluşturur.
+This project provisions a production-ready EKS (Elastic Kubernetes Service) cluster on AWS using Terraform.
 
-## Mimari
+## Architecture
 
 ```
 AWS Cloud (eu-central-1)
@@ -24,71 +24,71 @@ EKS Cluster
 
 ---
 
-## Ön Gereksinimler
+## Prerequisites
 
 - [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.5.0
 - [AWS CLI](https://aws.amazon.com/cli/) v2
 - [kubectl](https://kubernetes.io/docs/tasks/tools/)
-- AWS hesabı ve erişim anahtarları
+- AWS account with access keys
 
 ---
 
-## Kurulum Adımları
+## Setup
 
-### 1. AWS Kimlik Bilgilerini Gir
+### 1. Configure AWS Credentials
 
-`terraform.tfvars` dosyasını aç ve aşağıdaki alanları doldur:
+Open `terraform.tfvars` and fill in your credentials:
 
 ```hcl
 aws_access_key = "AKIAIOSFODNN7EXAMPLE"
 aws_secret_key = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
 ```
 
-> ⚠️ `terraform.tfvars` dosyası `.gitignore`'a eklenmiştir. Asla Git'e commit etme!
+> ⚠️ `terraform.tfvars` is listed in `.gitignore`. Never commit it to Git!
 
-### 2. Değişkenleri Yapılandır
+### 2. Configure Variables
 
-`terraform.tfvars` dosyasında gerekli ayarları yap:
+Set the required values in `terraform.tfvars`:
 
 ```hcl
-aws_region   = "eu-central-1"   # Kullanmak istediğin region
-cluster_name = "my-eks-cluster"  # Cluster adı
-environment  = "dev"             # Ortam (dev/staging/prod)
+aws_region   = "eu-central-1"   # Target AWS region
+cluster_name = "my-eks-cluster"  # Cluster name
+environment  = "dev"             # Environment (dev/staging/prod)
 ```
 
-### 3. Terraform'u Başlat
+### 3. Initialize Terraform
 
 ```bash
 terraform init
 ```
 
-### 4. Planı İncele
+### 4. Review the Plan
 
 ```bash
 terraform plan
 ```
 
-### 5. Cluster'ı Oluştur
+### 5. Create the Cluster
 
 ```bash
 terraform apply
 ```
 
-> ⏱️ EKS cluster oluşturma yaklaşık **15-20 dakika** sürer.
+> ⏱️ EKS cluster creation takes approximately **15-20 minutes**.
 
-### 6. kubectl'i Yapılandır
+### 6. Configure kubectl
 
 ```bash
 aws eks update-kubeconfig --region eu-central-1 --name my-eks-cluster
 ```
 
-Veya Terraform output'undan al:
+Or get the command from Terraform output:
 
 ```bash
 terraform output kubeconfig_command
 ```
 
-### 7. Cluster'ı Test Et
+### 7. Verify the Cluster
 
 ```bash
 kubectl get nodes
@@ -97,65 +97,65 @@ kubectl get pods --all-namespaces
 
 ---
 
-## Dosya Yapısı
+## File Structure
 
 ```
 AWS_Project/
-├── providers.tf        # AWS ve Kubernetes provider konfigürasyonu
-├── variables.tf        # Tüm değişken tanımları
-├── terraform.tfvars    # Değişken değerleri (GİZLİ - Git'e commit etme!)
-├── vpc.tf              # VPC, subnet, NAT Gateway, Route Table, Security Group
-├── eks.tf              # EKS Cluster, IAM rolleri, OIDC, Add-onlar
-├── node_groups.tf      # EKS Worker Node grupları
-├── outputs.tf          # Çıktı değerleri
-├── .gitignore          # Hassas dosyaları Git'ten korur
-└── README.md           # Bu dosya
+├── providers.tf        # AWS and Kubernetes provider configuration
+├── variables.tf        # All variable definitions
+├── terraform.tfvars    # Variable values (SECRET - do not commit to Git!)
+├── vpc.tf              # VPC, subnets, NAT Gateway, Route Tables, Security Groups
+├── eks.tf              # EKS Cluster, IAM roles, OIDC, Add-ons
+├── node_groups.tf      # EKS Worker Node groups
+├── outputs.tf          # Output values
+├── .gitignore          # Protects sensitive files from Git
+└── README.md           # This file
 ```
 
 ---
 
-## Özellikler
+## Features
 
-| Özellik | Açıklama |
-|---------|----------|
-| **VPC** | 3 AZ'de public + private subnet |
-| **NAT Gateway** | Private subnet internet erişimi |
+| Feature | Description |
+|---------|-------------|
+| **VPC** | Public + private subnets across 3 AZs |
+| **NAT Gateway** | Internet access for private subnets |
 | **EKS Cluster** | Kubernetes 1.29 |
-| **Managed Node Groups** | Auto Scaling, On-Demand veya Spot |
+| **Managed Node Groups** | Auto Scaling, On-Demand or Spot |
 | **OIDC Provider** | IAM Roles for Service Accounts (IRSA) |
 | **Add-ons** | CoreDNS, kube-proxy, VPC CNI, EBS CSI Driver |
-| **CloudWatch Logs** | Control plane logları |
-| **Security Groups** | Node ve cluster arası trafiği kontrol |
+| **CloudWatch Logs** | Control plane logging |
+| **Security Groups** | Traffic control between nodes and cluster |
 
 ---
 
-## Maliyet Tahmini (eu-central-1, Dev)
+## Estimated Cost (eu-central-1, Dev)
 
-| Kaynak | Tahmini Aylık Maliyet |
-|--------|----------------------|
+| Resource | Estimated Monthly Cost |
+|----------|----------------------|
 | EKS Control Plane | ~$75 |
-| 2x t3.medium Node | ~$60 |
+| 2x t3.medium Nodes | ~$60 |
 | NAT Gateway | ~$35 |
 | EBS (20GB x 2) | ~$4 |
-| **Toplam** | **~$174/ay** |
+| **Total** | **~$174/month** |
 
-> 💡 Maliyet azaltmak için: `single_nat_gateway = true` ve `capacity_type = "SPOT"` kullan.
+> 💡 To reduce costs: use `single_nat_gateway = true` and `capacity_type = "SPOT"`.
 
 ---
 
-## Cluster'ı Sil
+## Destroy the Cluster
 
 ```bash
 terraform destroy
 ```
 
-> ⚠️ Bu komut tüm kaynakları (VPC, EKS, node'lar) siler!
+> ⚠️ This command deletes all resources (VPC, EKS, nodes)!
 
 ---
 
-## Güvenlik Önerileri
+## Security Recommendations
 
-1. `cluster_endpoint_public_access_cidrs` değerini kendi IP'nle sınırla
-2. `terraform.tfvars` dosyasını asla Git'e commit etme
-3. Remote state için S3 backend kullan (`providers.tf` içinde yorumda)
-4. Prod ortamı için `single_nat_gateway = false` kullan
+1. Restrict `cluster_endpoint_public_access_cidrs` to your own IP
+2. Never commit `terraform.tfvars` to Git
+3. Use an S3 backend for remote state (see comments in `providers.tf`)
+4. Use `single_nat_gateway = false` for production environments
