@@ -46,6 +46,8 @@ aws_secret_key = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
 
 > ⚠️ `terraform.tfvars` is listed in `.gitignore`. Never commit it to Git!
 
+> 💡 You can leave `aws_access_key` and `aws_secret_key` empty. If blank, Terraform will automatically use credentials from the AWS CLI profile (`~/.aws/credentials`) or environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`).
+
 ### 2. Configure Variables
 
 Set the required values in `terraform.tfvars`:
